@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>内閣メーカー｜実名で組閣シミュレーション</title>
+<meta name="description" content="実在の政治家40名以上から閣僚を選んで組閣。適性・政党バランス・政策の一体感・支持率予測まで採点する組閣シミュレーション。">
+<meta property="og:title" content="内閣メーカー｜実名で組閣シミュレーション">
+<meta property="og:description" content="あなたの内閣は何点？総理からデジタル大臣まで、実名で組閣して採点。">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#f5c451;--gold2:#b8860b;--ink:#0b1020;--panel:rgba(13,18,38,.92);--line:rgba(245,196,81,.45)}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:#fff;min-height:100vh;padding:0 14px 56px;
+background:
+ radial-gradient(900px 420px at 50% -80px,rgba(245,196,81,.32),transparent 60%),
+ radial-gradient(700px 500px at 100% 30%,rgba(185,28,28,.35),transparent 55%),
+ radial-gradient(700px 500px at 0% 70%,rgba(29,78,216,.35),transparent 55%),
+ linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),
+ linear-gradient(165deg,#060a1a,#141b3d 52%,#2a0a12);
+background-size:auto,auto,auto,36px 36px,36px 36px,auto}
+.wrap{max-width:980px;margin:0 auto}
+.hero{text-align:center;padding:34px 0 8px}
+.hero .kicker{display:inline-block;border:1px solid var(--line);color:var(--gold);border-radius:999px;padding:5px 16px;font-size:12px;font-weight:900;letter-spacing:.22em;background:rgba(0,0,0,.35)}
+h1{font-size:clamp(38px,8vw,62px);line-height:1.15;margin:14px 0 8px;font-weight:900;letter-spacing:.03em;
+background:linear-gradient(180deg,#fff7d6,#f5c451 55%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(245,196,81,.35))}
+.hero p{font-weight:700;opacity:.94;line-height:1.8;font-size:15px}
+.presets{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:20px 0 6px}
+.presets button{border:2px solid #111827;background:linear-gradient(180deg,#fff7ed,#fed7aa);color:#111827;font-weight:900;font-size:14px;
+border-radius:999px;padding:11px 18px;cursor:pointer;box-shadow:0 5px 0 #9a3412;transition:transform .08s}
+.presets button:active{transform:translateY(4px);box-shadow:0 1px 0 #9a3412}
+.layout{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+@media(min-width:860px){.layout{grid-template-columns:1.55fr 1fr;align-items:start}.dash{position:sticky;top:14px}}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 0 60px rgba(245,196,81,.05)}
+.panel h2{font-size:17px;color:var(--gold);letter-spacing:.12em;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.seat{text-align:left;border:2px solid rgba(255,255,255,.18);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+border-radius:16px;padding:13px;cursor:pointer;color:#fff;transition:transform .12s,border-color .12s;width:100%}
+.seat:hover{transform:translateY(-3px);border-color:var(--gold)}
+.seat.pm{grid-column:1/-1;background:linear-gradient(120deg,rgba(245,196,81,.28),rgba(185,28,28,.28));border-color:var(--gold)}
+.seat .post{font-size:12px;font-weight:900;color:var(--gold);letter-spacing:.14em;display:flex;justify-content:space-between}
+.seat .who{display:flex;align-items:center;gap:11px;margin-top:9px}
+.avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+font-size:20px;font-weight:900;color:#fff;border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.seat.pm .avatar{width:64px;height:64px;flex-basis:64px;font-size:25px}
+.seat .name{font-size:20px;font-weight:900;line-height:1.25}
+.seat.pm .name{font-size:26px}
+.badge{display:inline-block;font-size:11px;font-weight:900;border-radius:999px;padding:2px 9px;color:#fff;margin-top:4px}
+.fit{margin-left:auto;text-align:center;flex:0 0 auto}
+.fit b{display:block;font-size:21px;color:#fde68a}
+.fit span{font-size:10px;opacity:.85;font-weight:800}
+.mini{height:7px;background:rgba(0,0,0,.55);border-radius:999px;overflow:hidden;margin-top:10px}
+.mini div{height:100%;background:repeating-linear-gradient(45deg,#f5c451 0 9px,#b8860b 9px 18px);transition:width .5s}
+.hint{font-size:12px;opacity:.8;margin-top:12px;line-height:1.7}
+.scorehead{display:flex;align-items:center;gap:16px}
+.rank{font-size:76px;font-weight:900;line-height:1;color:#fbbf24;text-shadow:0 5px 0 #92400e,0 0 38px rgba(245,196,81,.9)}
+.rank.pop{animation:stamp .5s cubic-bezier(.2,2.2,.4,1)}
+@keyframes stamp{from{transform:scale(2.2) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(-3deg);opacity:1}}
+.score{font-size:30px;font-weight:900}
+.title{color:var(--gold);font-weight:900;margin-top:3px}
+.approval{margin-top:6px;font-size:14px;font-weight:800;opacity:.95}
+.bars{margin:16px 0 4px}
+.bar{margin:11px 0;font-size:13px;font-weight:900}
+.bar .labels{display:flex;justify-content:space-between}
+.bar .track{background:rgba(0,0,0,.6);height:12px;border-radius:999px;overflow:hidden;margin-top:5px;border:1px solid rgba(255,255,255,.3)}
+.bar .fill{height:100%;background:repeating-linear-gradient(45deg,#38bdf8 0 10px,#2563eb 10px 20px);transition:width .55s cubic-bezier(.2,1.5,.4,1)}
+canvas#radar{display:block;margin:8px auto 2px;max-width:100%}
+.news{background:#f8f3e3;color:#1c1917;border-radius:6px;padding:16px;margin-top:16px;box-shadow:0 14px 30px rgba(0,0,0,.45);transform:rotate(-.6deg)}
+.news .paper{font-size:11px;font-weight:900;letter-spacing:.3em;border-bottom:3px double #1c1917;padding-bottom:7px;display:flex;justify-content:space-between}
+.news h3{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:25px;line-height:1.4;margin:11px 0 7px}
+.news p{font-size:13.5px;line-height:1.85}
+.weak{margin-top:14px;background:rgba(185,28,28,.16);border:1.5px dashed rgba(248,113,113,.7);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.85;font-weight:700}
+.btn{display:block;width:100%;border:3px solid #111827;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#111827;border-radius:15px;
+padding:15px;font-size:16px;font-weight:900;cursor:pointer;margin-top:14px;box-shadow:0 6px 0 #92400e}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #92400e}
+.share{display:block;background:#000;color:#fff;border:2px solid #fff;text-decoration:none;border-radius:15px;padding:15px;
+font-weight:900;font-size:16px;margin-top:12px;text-align:center;box-shadow:0 6px 0 rgba(255,255,255,.3)}
+.note{font-size:12px;opacity:.78;text-align:center;margin-top:20px;line-height:1.8}
+/* picker modal */
+.modal{position:fixed;inset:0;background:rgba(3,6,18,.78);backdrop-filter:blur(5px);display:none;z-index:60;padding:16px;overflow:auto}
+.modal.open{display:block}
+.sheet{max-width:760px;margin:24px auto;background:linear-gradient(180deg,#111936,#1c1440);border:2px solid var(--line);
+border-radius:22px;padding:20px;box-shadow:0 30px 70px rgba(0,0,0,.65)}
+.sheet h3{font-size:22px;color:var(--gold)}
+.tools{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0}
+@media(min-width:640px){.tools{grid-template-columns:1.4fr 1fr 1fr}}
+.tools input,.tools select{width:100%;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.25);
+background:rgba(0,0,0,.4);color:#fff;font-size:15px;font-weight:700}
+.people{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.people{grid-template-columns:1fr 1fr}}
+.person{text-align:left;display:flex;gap:12px;align-items:center;width:100%;cursor:pointer;color:#fff;
+border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.055);border-radius:16px;padding:12px;transition:transform .1s,border-color .1s}
+.person:hover{transform:translateY(-2px);border-color:var(--gold)}
+.person.used{opacity:.38}
+.person .avatar{width:48px;height:48px;flex-basis:48px;font-size:18px}
+.person .pname{font-weight:900;font-size:17px}
+.person .pmeta{font-size:12px;opacity:.88;line-height:1.6;font-weight:700}
+.person .pfit{margin-left:auto;text-align:center}
+.person .pfit b{display:block;font-size:20px;color:#fde68a}
+.person .pfit span{font-size:10px;font-weight:800;opacity:.85}
+.close{float:right;background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.4);
+width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;font-weight:900}
+.confetti{position:fixed;top:-14px;width:10px;height:16px;z-index:80;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">組閣シミュレーション</span>
+    <h1>内閣メーカー</h1>
+    <p>実在の政治家39名から閣僚を選んで組閣。<br>適性・政党バランス・政策の一体感・支持率予測まで採点します。</p>
+    <div class="presets" id="presets"></div>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>🏛️ 閣僚名簿（タップで交代）</h2>
+      <div class="grid" id="grid"></div>
+      <p class="hint">各ポストをタップすると候補一覧が開きます。適性はポストごとの重要能力で計算。同じ人物の兼務はできません。</p>
+    </section>
+
+    <aside class="panel dash">
+      <h2>📊 政権診断</h2>
+      <div class="scorehead">
+        <div class="rank" id="rank">-</div>
+        <div>
+          <div class="score" id="score"></div>
+          <div class="title" id="title"></div>
+          <div class="approval" id="approval"></div>
+        </div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <canvas id="radar" width="300" height="240"></canvas>
+      <div class="news">
+        <div class="paper"><span>永田町日報</span><span>号外</span></div>
+        <h3 id="headline"></h3>
+        <p id="article"></p>
+      </div>
+      <div class="weak" id="weak"></div>
+      <button class="btn" id="saveImg">🖼️ 内閣カードを画像で保存</button>
+      <a class="share" id="share" href="#" target="_blank" rel="noopener">この内閣をXでシェアする</a>
+    </aside>
+  </div>
+
+  <p class="note">※架空の組閣ゲームです。能力値・支持率予測はゲーム用パラメータで、実際の評価や現在の役職とは関係ありません。<br>特定の政党・候補者への投票を勧めるものではありません。</p>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <button class="close" id="closeModal" aria-label="閉じる">×</button>
+    <h3 id="modalTitle"></h3>
+    <div class="tools">
+      <input id="search" type="text" placeholder="名前で検索">
+      <select id="partyFilter"><option value="">全政党</option></select>
+      <select id="sortSel">
+        <option value="fit">適性順</option><option value="exp">経験順</option>
+        <option value="pop">人気順</option><option value="pol">政策順</option><option value="med">発信力順</option>
+      </select>
+    </div>
+    <div class="people" id="people"></div>
+  </div>
+</div>
+
+<script>
+// exp=経験 pop=人気 pol=政策 med=発信 adj=調整 gen=世代(1若手2中堅3ベテラン)
+// stance: [保守度, 積極財政度, 防衛強化度, 改革度] 各 -100〜100
+const PEOPLE=[
+ ["高市早苗","自民",3,88,82,90,85,72,[82,55,85,60]],["石破茂","自民",3,92,66,85,68,78,[45,10,55,35]],
+ ["岸田文雄","自民",3,90,60,80,62,85,[40,15,60,20]],["菅義偉","自民",3,89,64,78,56,88,[50,20,55,55]],
+ ["麻生太郎","自民",3,94,62,82,66,80,[75,45,70,15]],["小泉進次郎","自民",1,72,90,70,95,70,[35,25,50,80]],
+ ["河野太郎","自民",2,84,78,82,88,62,[30,10,60,90]],["林芳正","自民",3,88,66,88,66,84,[45,5,55,30]],
+ ["茂木敏充","自民",3,90,58,86,60,82,[60,20,65,35]],["加藤勝信","自民",3,86,60,84,58,84,[55,15,60,30]],
+ ["小林鷹之","自民",1,74,74,84,78,72,[70,30,75,65]],["西村康稔","自民",2,82,66,84,70,76,[65,35,70,50]],
+ ["萩生田光一","自民",2,84,62,80,64,78,[78,50,78,40]],["赤沢亮正","自民",2,80,64,86,68,80,[50,30,60,45]],
+ ["中谷元","自民",3,88,64,82,62,80,[72,25,88,30]],["岩屋毅","自民",3,84,60,80,62,82,[55,15,62,35]],
+ ["野田佳彦","立憲",3,91,68,82,70,84,[10,-5,35,40]],["枝野幸男","立憲",3,88,64,84,74,76,[-25,25,10,55]],
+ ["岡田克也","立憲",3,90,60,84,62,86,[0,0,30,35]],["安住淳","立憲",2,84,68,80,76,84,[-5,15,25,50]],
+ ["泉健太","立憲",2,78,66,76,74,78,[-10,30,20,60]],["蓮舫","立憲",2,80,76,76,88,60,[-30,20,5,75]],
+ ["辻元清美","立憲",3,84,70,78,84,72,[-55,35,-20,70]],
+ ["玉木雄一郎","国民",2,80,84,88,90,76,[25,70,55,75]],["榛葉賀津也","国民",2,76,72,78,84,82,[35,55,60,60]],
+ ["吉村洋文","維新",2,80,88,80,92,74,[40,20,55,95]],["藤田文武","維新",1,70,72,78,80,76,[45,15,60,90]],
+ ["馬場伸幸","維新",3,80,62,76,66,80,[55,20,65,80]],
+ ["斉藤鉄夫","公明",3,86,62,80,60,88,[20,35,25,35]],["山口那津男","公明",3,90,64,82,64,90,[15,30,20,30]],
+ ["田村智子","共産",2,80,68,82,76,74,[-80,65,-70,65]],["志位和夫","共産",3,90,64,86,70,80,[-85,60,-75,55]],
+ ["山本太郎","れいわ",2,72,86,76,94,58,[-60,95,-45,85]],["大石あきこ","れいわ",1,64,76,72,88,52,[-65,90,-50,90]],
+ ["神谷宗幣","参政",1,64,84,70,92,60,[88,65,80,70]],["百田尚樹","保守",3,58,80,64,90,48,[95,40,85,55]],
+ ["福島瑞穂","社民",3,84,66,76,78,66,[-85,55,-80,60]],
+ ["小池百合子","都民ファースト",3,88,84,82,94,80,[45,35,55,80]],["石丸伸二","無所属",1,62,86,72,93,50,[20,5,40,95]]
+].map(([name,party,gen,exp,pop,pol,med,adj,stance])=>({name,party,gen,exp,pop,pol,med,adj,stance}));
+
+const PARTY_COLOR={"自民":"#c8102e","立憲":"#1d4ed8","国民":"#0ea5e9","維新":"#16a34a","公明":"#db2777","共産":"#7f1d1d","れいわ":"#ec4899","参政":"#ea580c","保守":"#334155","社民":"#0891b2","都民ファースト":"#65a30d","無所属":"#6b7280"};
+// weights: exp,pop,pol,med,adj
+const POSTS=[
+ ["総理大臣",[.25,.25,.2,.15,.15]],["官房長官",[.2,.1,.15,.2,.35]],
+ ["財務大臣",[.3,.05,.45,.05,.15]],["外務大臣",[.3,.1,.25,.2,.15]],
+ ["防衛大臣",[.3,.1,.3,.1,.2]],["経済産業大臣",[.25,.1,.4,.1,.15]],
+ ["厚生労働大臣",[.25,.15,.35,.05,.2]],["総務大臣",[.3,.1,.25,.1,.25]],
+ ["文部科学大臣",[.2,.2,.4,.1,.1]],["デジタル大臣",[.15,.2,.3,.25,.1]]
+];
+const byName=n=>PEOPLE.findIndex(p=>p.name===n);
+let cabinet=["高市早苗","河野太郎","茂木敏充","林芳正","中谷元","岩屋毅","加藤勝信","菅義偉","小泉進次郎","小池百合子"].map(byName);
+let editing=-1,lastRank="";
+const $=id=>document.getElementById(id);
+const fit=(person,postIdx)=>{const w=POSTS[postIdx][1];
+  return Math.round(person.exp*w[0]+person.pop*w[1]+person.pol*w[2]+person.med*w[3]+person.adj*w[4]);};
+
+const PRESETS=[
+ ["🎲 おまかせ組閣",null],
+ ["🔴 自民単独",["高市早苗","河野太郎","茂木敏充","林芳正","中谷元","岩屋毅","加藤勝信","菅義偉","小泉進次郎","小林鷹之"]],
+ ["🤝 連立政権",["高市早苗","斉藤鉄夫","茂木敏充","林芳正","中谷元","玉木雄一郎","加藤勝信","菅義偉","吉村洋文","小池百合子"]],
+ ["⭐ オールスター",["小池百合子","玉木雄一郎","高市早苗","林芳正","中谷元","榛葉賀津也","加藤勝信","河野太郎","吉村洋文","小泉進次郎"]],
+ ["🌱 世代交代",["小泉進次郎","吉村洋文","小林鷹之","石丸伸二","山本太郎","玉木雄一郎","神谷宗幣","藤田文武","大石あきこ","神谷宗幣"]],
+ ["⚡ 改革派内閣",["河野太郎","吉村洋文","玉木雄一郎","石丸伸二","榛葉賀津也","藤田文武","山本太郎","小池百合子","小泉進次郎","神谷宗幣"]]
+];
+$("presets").innerHTML=PRESETS.map(([label],i)=>`<button data-preset="${i}">${label}</button>`).join("");
+document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{
+  const preset=PRESETS[+b.dataset.preset][1];
+  cabinet=preset?preset.map(byName):[...PEOPLE.keys()].sort(()=>Math.random()-.5).slice(0,POSTS.length);
+  render(true);
+});
+
+function render(animate){
+  $("grid").innerHTML=POSTS.map(([post],i)=>{
+    const p=PEOPLE[cabinet[i]],f=fit(p,i);
+    return `<button class="seat ${i===0?"pm":""}" data-seat="${i}">
+      <span class="post"><span>${i===0?"👑 ":""}${post}</span><span>交代 ›</span></span>
+      <span class="who"><span class="avatar" style="background:${PARTY_COLOR[p.party]}">${p.name[0]}</span>
+      <span><span class="name">${p.name}</span><br><span class="badge" style="background:${PARTY_COLOR[p.party]}">${p.party}</span></span>
+      <span class="fit"><b>${f}</b><span>適性</span></span></span>
+      <span class="mini"><div style="width:${f}%"></div></span></button>`;
+  }).join("");
+  document.querySelectorAll("[data-seat]").forEach(el=>el.onclick=()=>openPicker(+el.dataset.seat));
+  evaluate(animate);
+}
+
+function evaluate(animate){
+  const chosen=cabinet.map(i=>PEOPLE[i]);
+  const avg=k=>chosen.reduce((a,p)=>a+p[k],0)/chosen.length;
+  const fits=chosen.map((p,i)=>fit(p,i));
+  const fitAvg=fits.reduce((a,b)=>a+b,0)/fits.length;
+  const parties=new Set(chosen.map(p=>p.party)).size;
+  const balance=Math.min(100,38+parties*12);
+  // 政策の一体感：スタンスのばらつきが小さいほど高い
+  let spread=0;
+  for(let a=0;a<4;a++){const m=chosen.reduce((s,p)=>s+p.stance[a],0)/chosen.length;
+    spread+=Math.sqrt(chosen.reduce((s,p)=>s+(p.stance[a]-m)**2,0)/chosen.length);}
+  const unity=Math.max(5,Math.min(100,Math.round(118-spread/4*1.15)));
+  const young=chosen.filter(p=>p.gen===1).length,mid=chosen.filter(p=>p.gen===2).length;
+  const generation=Math.min(100,34+young*17+mid*8);
+  const stability=Math.round(avg("exp")*.6+avg("adj")*.4);
+  const media=Math.round(avg("med"));
+  const score=Math.round(fitAvg*.34+balance*.14+unity*.2+generation*.1+stability*.12+media*.1);
+  const rank=score>=84?"S":score>=78?"A":score>=71?"B":score>=64?"C":"D";
+  const title={S:"歴史的布陣の内閣",A:"盤石の政権",B:"バランス型内閣",C:"波乱含みの内閣",D:"組閣難航中…"}[rank];
+  const approval=Math.max(8,Math.min(78,Math.round(score*.82+avg("pop")*.18-18)));
+
+  $("rank").textContent=rank;
+  if(animate||rank!==lastRank){$("rank").classList.remove("pop");void $("rank").offsetWidth;$("rank").classList.add("pop");
+    if(rank==="S"||rank==="A")confetti();}
+  lastRank=rank;
+  $("score").textContent=score+"点";
+  $("title").textContent="「"+title+"」";
+  $("approval").textContent=`政権支持率予測 ${approval}%`;
+  const B=[["閣僚適性",Math.round(fitAvg)],["政党バランス",balance],["政策の一体感",unity],
+           ["世代交代",generation],["安定感",stability],["発信力",media]];
+  $("bars").innerHTML=B.map(([l,v])=>
+    `<div class="bar"><div class="labels"><span>${l}</span><span>${v}</span></div><div class="track"><div class="fill" style="width:${v}%"></div></div></div>`).join("");
+  drawRadar(B.map(b=>b[1]),B.map(b=>b[0]));
+
+  const pm=chosen[0];
+  const stanceAvg=[0,1,2,3].map(a=>Math.round(chosen.reduce((s,p)=>s+p.stance[a],0)/chosen.length));
+  const color=stanceAvg[0]>=35?"保守色の強い":stanceAvg[0]<=-25?"リベラル色の強い":"中道寄りの";
+  $("headline").textContent=`${pm.name}内閣が発足　${color}${parties}党体制、支持率は${approval}%`;
+  $("article").textContent=
+    `総理に${pm.name}氏（${pm.party}）、官房長官に${chosen[1].name}氏を据えた新内閣が発足した。`+
+    `閣僚適性の平均は${Math.round(fitAvg)}点、政策の一体感は${unity}点。`+
+    (unity>=70?"閣内の政策方向はそろっており、政権運営の安定が期待される。":
+     unity>=45?"政策の幅は広く、調整力が政権の鍵を握りそうだ。":
+     "閣内の政策距離は大きく、早くも火種を抱えた船出となった。");
+  const weakIdx=fits.indexOf(Math.min(...fits));
+  const weak=[];
+  if(fits[weakIdx]<72)weak.push(`⚠️ ${POSTS[weakIdx][0]}の${chosen[weakIdx].name}氏は適性${fits[weakIdx]}点。野党の追及が集中しそうです。`);
+  if(unity<45)weak.push("⚠️ 政策の一体感が低め。閣内不一致の報道に注意。");
+  if(parties===1)weak.push("⚠️ 単独政党の内閣。党内の派閥調整が鍵になります。");
+  if(generation<50)weak.push("⚠️ 世代交代が進んでいません。若手登用で印象が変わります。");
+  if(!weak.length)weak.push("✅ 大きな弱点は見当たりません。あとは政策の実行力です。");
+  $("weak").innerHTML=weak.join("<br>");
+
+  const text=`内閣メーカーで組閣したら${rank}ランク・${score}点「${title}」でした🏛️\n`+
+    `総理：${pm.name}／官房長官：${chosen[1].name}／財務：${chosen[2].name}\n支持率予測${approval}%。あなたの内閣は何点？\n#内閣メーカー`;
+  $("share").href="https://x.com/intent/post?text="+encodeURIComponent(text)+"&url="+encodeURIComponent(location.href);
+  window._cabinet={chosen,score,rank,title,approval};
+}
+
+function drawRadar(vals,labels){
+  const c=$("radar"),ctx=c.getContext("2d"),cx=150,cy=118,R=82,n=vals.length;
+  ctx.clearRect(0,0,300,240);
+  for(let ring=1;ring<=4;ring++){ctx.beginPath();
+    for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,r=R*ring/4;
+      const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.closePath();ctx.strokeStyle="rgba(255,255,255,.22)";ctx.stroke();}
+  ctx.beginPath();
+  vals.forEach((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*v/100;
+    const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.closePath();ctx.fillStyle="rgba(245,196,81,.4)";ctx.fill();
+  ctx.strokeStyle="#f5c451";ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.textAlign="center";
+  labels.forEach((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;
+    ctx.fillText(l,cx+Math.cos(a)*(R+24),cy+Math.sin(a)*(R+16)+4);});
+}
+
+/* picker */
+const parties=[...new Set(PEOPLE.map(p=>p.party))];
+$("partyFilter").innerHTML='<option value="">全政党</option>'+parties.map(p=>`<option>${p}</option>`).join("");
+function openPicker(i){
+  editing=i;
+  $("modalTitle").textContent=POSTS[i][0]+"を選ぶ";
+  $("search").value="";$("partyFilter").value="";$("sortSel").value="fit";
+  renderPeople();
+  $("modal").classList.add("open");
+}
+function renderPeople(){
+  const q=$("search").value.trim(),pf=$("partyFilter").value,sort=$("sortSel").value;
+  let list=PEOPLE.map((p,idx)=>({p,idx,f:fit(p,editing)}))
+    .filter(({p})=>(!q||p.name.includes(q))&&(!pf||p.party===pf));
+  list.sort((a,b)=>sort==="fit"?b.f-a.f:b.p[sort]-a.p[sort]);
+  $("people").innerHTML=list.map(({p,idx,f})=>{
+    const used=cabinet.includes(idx)&&cabinet[editing]!==idx;
+    return `<button class="person ${used?"used":""}" data-person="${idx}" ${used?"disabled":""}>
+      <span class="avatar" style="background:${PARTY_COLOR[p.party]}">${p.name[0]}</span>
+      <span><span class="pname">${p.name}</span> <span class="badge" style="background:${PARTY_COLOR[p.party]}">${p.party}</span>
+      <div class="pmeta">経験${p.exp} 人気${p.pop} 政策${p.pol} 発信${p.med} 調整${p.adj}${used?"・他ポストで起用中":""}</div></span>
+      <span class="pfit"><b>${f}</b><span>適性</span></span></button>`;
+  }).join("")||'<p style="font-weight:800">該当する政治家がいません</p>';
+  document.querySelectorAll("[data-person]").forEach(el=>el.onclick=()=>{
+    cabinet[editing]=+el.dataset.person;
+    $("modal").classList.remove("open");
+    render(false);
+  });
+}
+["search","partyFilter","sortSel"].forEach(id=>$(id).addEventListener("input",renderPeople));
+$("closeModal").onclick=()=>$("modal").classList.remove("open");
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("open");});
+
+function confetti(){
+  const colors=["#f5c451","#dc2626","#2563eb","#22c55e","#ffffff"];
+  for(let i=0;i<70;i++){const c=document.createElement("div");c.className="confetti";
+    c.style.left=Math.random()*100+"vw";c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(1.6+Math.random()*1.8)+"s";c.style.animationDelay=(Math.random()*.5)+"s";
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4200);}
+}
+
+/* 画像保存 */
+$("saveImg").onclick=()=>{
+  const {chosen,score,rank,title,approval}=window._cabinet;
+  const c=document.createElement("canvas");c.width=1200;c.height=630;
+  const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,1200,630);
+  g.addColorStop(0,"#0b1020");g.addColorStop(.55,"#1c1440");g.addColorStop(1,"#450a0a");
+  x.fillStyle=g;x.fillRect(0,0,1200,630);
+  x.strokeStyle="#f5c451";x.lineWidth=6;x.strokeRect(24,24,1152,582);
+  x.fillStyle="#f5c451";x.font="900 54px sans-serif";x.textAlign="left";
+  x.fillText("内閣メーカー",56,100);
+  x.fillStyle="#fff";x.font="700 27px sans-serif";
+  x.fillText(`「${title}」 ${score}点　支持率予測 ${approval}%`,56,148);
+  x.font="900 150px sans-serif";x.fillStyle="#fbbf24";x.textAlign="right";
+  x.fillText(rank,1140,190);
+  x.textAlign="left";x.font="700 29px sans-serif";x.fillStyle="#fff";
+  POSTS.forEach(([post],i)=>{
+    const col=i<5?56:620,row=215+(i%5)*76;
+    x.fillStyle="#f5c451";x.font="800 21px sans-serif";x.fillText(post,col,row);
+    x.fillStyle="#fff";x.font="900 31px sans-serif";
+    x.fillText(`${chosen[i].name}（${chosen[i].party}）`,col,row+38);
+  });
+  const a=document.createElement("a");
+  a.download="naikaku-maker.png";a.href=c.toDataURL("image/png");a.click();
+};
+
+render(false);
+</script>
+</body>
+</html>
