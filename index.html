@@ -103,6 +103,10 @@ border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.055);border-
 .person .pfit span{font-size:10px;font-weight:800;opacity:.85}
 .close{float:right;background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.4);
 width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;font-weight:900}
+.avatar{overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.hidden{display:none!important}
+.submitbox{text-align:center;padding:8px 0 2px}
+.submitbox p{font-weight:800;line-height:1.8;opacity:.92}
 .confetti{position:fixed;top:-14px;width:10px;height:16px;z-index:80;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 </style>
@@ -112,7 +116,7 @@ width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;font-weig
   <header class="hero">
     <span class="kicker">組閣シミュレーション</span>
     <h1>内閣メーカー</h1>
-    <p>実在の政治家39名から閣僚を選んで組閣。<br>適性・政党バランス・政策の一体感・支持率予測まで採点します。</p>
+    <p>実在の政治家76名から閣僚を選んで組閣。<br>適性・政党バランス・政策の一体感・支持率予測まで採点します。</p>
     <div class="presets" id="presets"></div>
   </header>
 
@@ -125,7 +129,8 @@ width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;font-weig
 
     <aside class="panel dash">
       <h2>📊 政権診断</h2>
-      <div class="scorehead">
+      <div class="submitbox" id="submitBox"><p>閣僚を選び終えたら提出してください。<br>採点・支持率予測・号外は提出後に発表されます。</p><button class="btn" id="submitBtn">🏛️ この内閣を提出する</button></div>
+      <div class="scorehead resultBlock hidden">
         <div class="rank" id="rank">-</div>
         <div>
           <div class="score" id="score"></div>
@@ -133,20 +138,20 @@ width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;font-weig
           <div class="approval" id="approval"></div>
         </div>
       </div>
-      <div class="bars" id="bars"></div>
-      <canvas id="radar" width="300" height="240"></canvas>
-      <div class="news">
+      <div class="bars resultBlock hidden" id="bars"></div>
+      <canvas class="resultBlock hidden" id="radar" width="300" height="240"></canvas>
+      <div class="news resultBlock hidden">
         <div class="paper"><span>永田町日報</span><span>号外</span></div>
         <h3 id="headline"></h3>
         <p id="article"></p>
       </div>
-      <div class="weak" id="weak"></div>
-      <button class="btn" id="saveImg">🖼️ 内閣カードを画像で保存</button>
-      <a class="share" id="share" href="#" target="_blank" rel="noopener">この内閣をXでシェアする</a>
+      <div class="weak resultBlock hidden" id="weak"></div>
+      <button class="btn resultBlock hidden" id="saveImg">🖼️ 内閣カードを画像で保存</button>
+      <a class="share resultBlock hidden" id="share" href="#" target="_blank" rel="noopener">この内閣をXでシェアする</a>
     </aside>
   </div>
 
-  <p class="note">※架空の組閣ゲームです。能力値・支持率予測はゲーム用パラメータで、実際の評価や現在の役職とは関係ありません。<br>特定の政党・候補者への投票を勧めるものではありません。</p>
+  <p class="note">※架空の組閣ゲームです。能力値・支持率予測はゲーム用パラメータで、実際の評価や現在の役職とは関係ありません。<br>特定の政党・候補者への投票を勧めるものではありません。<br>写真：Wikimedia Commons（各政治家のWikipediaページ掲載画像）</p>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true">
@@ -189,10 +194,31 @@ const PEOPLE=[
  ["山本太郎","れいわ",2,72,86,76,94,58,[-60,95,-45,85]],["大石あきこ","れいわ",1,64,76,72,88,52,[-65,90,-50,90]],
  ["神谷宗幣","参政",1,64,84,70,92,60,[88,65,80,70]],["百田尚樹","保守",3,58,80,64,90,48,[95,40,85,55]],
  ["福島瑞穂","社民",3,84,66,76,78,66,[-85,55,-80,60]],
+ ["石原伸晃","自民",3,86,64,78,72,76,[55,25,60,45]],["甘利明","自民",3,90,58,86,60,80,[65,30,65,40]],
+ ["森山裕","自民",3,88,60,80,58,92,[60,35,60,25]],["鈴木俊一","自民",3,86,60,82,58,86,[55,10,60,25]],
+ ["斎藤健","自民",2,82,64,86,68,80,[50,25,60,50]],["上川陽子","自民",3,86,70,86,72,82,[45,15,60,45]],
+ ["稲田朋美","自民",2,80,68,78,76,66,[85,45,85,45]],["小渕優子","自民",2,78,72,76,74,78,[45,30,55,50]],
+ ["野田聖子","自民",3,86,74,80,80,76,[30,45,40,65]],["片山さつき","自民",3,84,72,84,82,70,[80,40,80,60]],
+ ["三原じゅん子","自民",2,72,78,72,84,68,[70,40,70,50]],["今井絵理子","自民",1,62,80,64,86,60,[55,40,60,45]],
+ ["丸川珠代","自民",2,76,70,74,80,70,[65,30,65,50]],["橋本聖子","自民",3,82,72,74,76,78,[55,35,60,45]],
+ ["下村博文","自民",3,86,60,80,66,78,[80,45,75,40]],["松野博一","自民",3,84,58,80,56,86,[70,30,70,30]],
+ ["長妻昭","立憲",3,86,68,86,74,78,[-20,45,5,60]],["小川淳也","立憲",2,78,72,84,82,72,[-15,35,15,80]],
+ ["逢坂誠二","立憲",3,84,64,84,68,82,[-20,35,5,55]],["玄葉光一郎","立憲",3,88,62,84,64,86,[5,10,40,35]],
+ ["馬淵澄夫","立憲",3,84,66,82,72,78,[-5,40,25,55]],["西村智奈美","立憲",2,80,68,80,76,76,[-35,40,-10,65]],
+ ["吉田晴美","立憲",1,68,76,74,84,66,[-25,50,0,75]],["米山隆一","立憲",2,74,74,84,88,58,[-10,30,20,70]],
+ ["原口一博","立憲",3,84,68,80,80,70,[-15,65,10,65]],
+ ["浅野哲","国民",1,70,70,82,76,74,[20,60,50,70]],["鈴木義弘","国民",2,74,66,80,70,78,[25,55,55,60]],
+ ["音喜多駿","維新",1,68,78,76,90,62,[35,10,50,95]],["浅田均","維新",3,82,62,82,66,80,[50,15,60,85]],
+ ["石井啓一","公明",3,88,64,84,66,90,[20,30,30,35]],["竹谷とし子","公明",2,80,70,84,76,84,[15,40,25,50]],
+ ["小池晃","共産",3,86,68,86,80,78,[-80,60,-70,60]],["山添拓","共産",1,72,76,84,86,70,[-75,65,-65,70]],
+ ["櫛渕万里","れいわ",2,70,72,74,84,64,[-55,90,-40,80]],["高井崇志","れいわ",2,74,68,78,76,72,[-40,85,-25,75]],
+ ["島田洋一","保守",3,72,72,80,82,58,[92,35,88,50]],["河村たかし","保守",3,84,80,76,88,66,[70,55,65,80]],
  ["小池百合子","都民ファースト",3,88,84,82,94,80,[45,35,55,80]],["石丸伸二","無所属",1,62,86,72,93,50,[20,5,40,95]]
 ].map(([name,party,gen,exp,pop,pol,med,adj,stance])=>({name,party,gen,exp,pop,pol,med,adj,stance}));
 
 const PARTY_COLOR={"自民":"#c8102e","立憲":"#1d4ed8","国民":"#0ea5e9","維新":"#16a34a","公明":"#db2777","共産":"#7f1d1d","れいわ":"#ec4899","参政":"#ea580c","保守":"#334155","社民":"#0891b2","都民ファースト":"#65a30d","無所属":"#6b7280"};
+const PHOTOS={"中谷元": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Gen_Nakatani_20241003.jpg/250px-Gen_Nakatani_20241003.jpg", "加藤勝信": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Katsunobu_Kat%C5%8D_20241001_%28cropped%29.jpg/250px-Katsunobu_Kat%C5%8D_20241001_%28cropped%29.jpg", "安住淳": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Jun_Azumi_20250601.jpg/250px-Jun_Azumi_20250601.jpg", "小林鷹之": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Takayuki_Kobayashi_cropped_1_20260826teigen02.jpg/250px-Takayuki_Kobayashi_cropped_1_20260826teigen02.jpg", "小泉進次郎": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Shinjir%C5%8D_Koizumi_202511.jpg/250px-Shinjir%C5%8D_Koizumi_202511.jpg", "岡田克也": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Katsuya_Okada_2025-05-11.jpg/250px-Katsuya_Okada_2025-05-11.jpg", "岩屋毅": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Takeshi_Iwaya_20241003_%28cropped%29.jpg/250px-Takeshi_Iwaya_20241003_%28cropped%29.jpg", "岸田文雄": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Fumio_Kishida_20211005_%28cropped%29.jpg/250px-Fumio_Kishida_20211005_%28cropped%29.jpg", "林芳正": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Official_portrait_of_Yoshimasa_Hayashi_2025.jpg/250px-Official_portrait_of_Yoshimasa_Hayashi_2025.jpg", "枝野幸男": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Yukio_Edano_2024-10-14_%28Cropped%29.png/250px-Yukio_Edano_2024-10-14_%28Cropped%29.png", "河野太郎": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Tar%C5%8D_K%C5%8Dno_20100712_%28cropped%29.jpg/250px-Tar%C5%8D_K%C5%8Dno_20100712_%28cropped%29.jpg", "石破茂": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Ishiba_Shigeru_20241001_%28cropped%29.jpg/250px-Ishiba_Shigeru_20241001_%28cropped%29.jpg", "茂木敏充": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Official_portrait_of_Toshimitsu_Motegi_2024.jpg/250px-Official_portrait_of_Toshimitsu_Motegi_2024.jpg", "菅義偉": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Prime_Minister_of_Bharat%2C_Shri_Narendra_Damodardas_Modi_with_the_Former_Prime_Minister_of_Japan%2C_Mr._Yoshihide_Suga_%28Yoshihide_Suga%29.jpg/250px-Prime_Minister_of_Bharat%2C_Shri_Narendra_Damodardas_Modi_with_the_Former_Prime_Minister_of_Japan%2C_Mr._Yoshihide_Suga_%28Yoshihide_Suga%29.jpg", "萩生田光一": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/K%C5%8Dichi_Hagiuda_20211004.jpg/250px-K%C5%8Dichi_Hagiuda_20211004.jpg", "西村康稔": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Yasutoshi_Nishimura_20190911.jpg/250px-Yasutoshi_Nishimura_20190911.jpg", "赤沢亮正": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Ryosei_Akazawa_20230528_%28front%29_%28cropped%29.jpg/250px-Ryosei_Akazawa_20230528_%28front%29_%28cropped%29.jpg", "野田佳彦": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Yoshihiko_Noda_in_January_2026_cropped.jpg/250px-Yoshihiko_Noda_in_January_2026_cropped.jpg", "高市早苗": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Official_portrait_of_Sanae_Takaichi%2C_Prime_Minister_of_Japan_%28HD%29.jpg/250px-Official_portrait_of_Sanae_Takaichi%2C_Prime_Minister_of_Japan_%28HD%29.jpg", "麻生太郎": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Tar%C5%8D_As%C5%8D_20170920_%28cropped%29.jpg/250px-Tar%C5%8D_As%C5%8D_20170920_%28cropped%29.jpg", "吉村洋文": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/George_Edward_Glass_and_Hirofumi_Yoshimura_20250523_%28bright%29_%28cropped_2%29.jpg/250px-George_Edward_Glass_and_Hirofumi_Yoshimura_20250523_%28bright%29_%28cropped_2%29.jpg", "山口那津男": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Natsuo_Yamaguchi_20220929_%28cropped%29.jpg/250px-Natsuo_Yamaguchi_20220929_%28cropped%29.jpg", "山本太郎": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Taro_Yamamoto_2025-05-11.jpg/250px-Taro_Yamamoto_2025-05-11.jpg", "志位和夫": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Kazuo_Shii_2024-10-26%281%29_%28cropped%29.jpg/250px-Kazuo_Shii_2024-10-26%281%29_%28cropped%29.jpg", "斉藤鉄夫": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Tetsuo_Saito_20211004.jpg/250px-Tetsuo_Saito_20211004.jpg", "森山裕": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Hiroshi_Moriyama_20240604.jpg/250px-Hiroshi_Moriyama_20240604.jpg", "榛葉賀津也": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Kazuya_Shimba_on_October_23%2C_2023_%28cropped%29.jpg/250px-Kazuya_Shimba_on_October_23%2C_2023_%28cropped%29.jpg", "泉健太": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Kenta_Izumi_2022-6-26_%28cropped%29.jpg/250px-Kenta_Izumi_2022-6-26_%28cropped%29.jpg", "玉木雄一郎": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Yuichiro_Tamaki_2026-11-28_cropped.jpg/250px-Yuichiro_Tamaki_2026-11-28_cropped.jpg", "甘利明": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Akira_Amari_20150917.jpg/250px-Akira_Amari_20150917.jpg", "田村智子": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Tomoko_Tamura_2024-10-26%284%29_%28cropped%29.jpg/250px-Tomoko_Tamura_2024-10-26%284%29_%28cropped%29.jpg", "百田尚樹": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Naoki_Hyakuta_cropped_1_Jun_Tsushima_and_Naoki_Hyakuta_20260617.jpg/250px-Naoki_Hyakuta_cropped_1_Jun_Tsushima_and_Naoki_Hyakuta_20260617.jpg", "石原伸晃": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Nobuteru_Ishihara_20160209_%28cropped%29.jpg/250px-Nobuteru_Ishihara_20160209_%28cropped%29.jpg", "神谷宗幣": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/%E7%A5%9E%E8%B0%B7%E5%AE%97%E5%B9%A3%E2%91%A0%28cropped%29.png/250px-%E7%A5%9E%E8%B0%B7%E5%AE%97%E5%B9%A3%E2%91%A0%28cropped%29.png", "福島瑞穂": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/2026%E5%B9%B44%E6%9C%8819%E6%97%A5_%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E3%81%AB%E3%81%A6.jpg/250px-2026%E5%B9%B44%E6%9C%8819%E6%97%A5_%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%8D%83%E4%BB%A3%E7%94%B0%E5%8C%BA%E3%81%AB%E3%81%A6.jpg", "蓮舫": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Renh%C5%8D_2024-6-30%281%29_%28cropped%29.jpg/250px-Renh%C5%8D_2024-6-30%281%29_%28cropped%29.jpg", "藤田文武": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Fumitake_Fujita_cropped_1_20260917takaichinaikaku02.jpg/250px-Fumitake_Fujita_cropped_1_20260917takaichinaikaku02.jpg", "辻元清美": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Kiyomi_Tsujimoto_with_Hiroshi_Nakamura_2025-06-15_%28cropped%29.png/250px-Kiyomi_Tsujimoto_with_Hiroshi_Nakamura_2025-06-15_%28cropped%29.png", "馬場伸幸": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Nobuyuki_Baba_on_October_23%2C_2023.jpg/250px-Nobuyuki_Baba_on_October_23%2C_2023.jpg", "三原じゅん子": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Junko_Mihara%2C_Minister_of_State_for_Special_Missions.jpg/250px-Junko_Mihara%2C_Minister_of_State_for_Special_Missions.jpg", "上川陽子": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Yoko_Kamikawa_20230913_%28cropped%29.jpg/250px-Yoko_Kamikawa_20230913_%28cropped%29.jpg", "下村博文": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Hakubun_Shimomura_20130110.jpg/250px-Hakubun_Shimomura_20130110.jpg", "丸川珠代": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Tamayo_Murakawa_20210218.jpg/250px-Tamayo_Murakawa_20210218.jpg", "今井絵理子": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Imai_Eriko_%282024%29.jpg/250px-Imai_Eriko_%282024%29.jpg", "吉田晴美": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Harumi_Yoshida_2024-10-20%282%29_%28cropped%29.jpg/250px-Harumi_Yoshida_2024-10-20%282%29_%28cropped%29.jpg", "小川淳也": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Junya_Ogawa_20250703_1_%28cropped%29.jpg/250px-Junya_Ogawa_20250703_1_%28cropped%29.jpg", "小渕優子": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Y%C5%ABko_Obuchi_cropped_1_20260528moushiire01.jpg/250px-Y%C5%ABko_Obuchi_cropped_1_20260528moushiire01.jpg", "松野博一": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Official_portrait_of_Hirokazu_Matsuno_2021.jpg/250px-Official_portrait_of_Hirokazu_Matsuno_2021.jpg", "橋本聖子": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Seiko_Hashimoto_20250424.jpg/250px-Seiko_Hashimoto_20250424.jpg", "片山さつき": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Satsuki_Katayama%2C_Minister_of_Finance.jpg/250px-Satsuki_Katayama%2C_Minister_of_Finance.jpg", "玄葉光一郎": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Koichiro_Genba_20250526houmon_%28cropped%29.jpg/250px-Koichiro_Genba_20250526houmon_%28cropped%29.jpg", "稲田朋美": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Tomomi_Inada_20241212.jpg/250px-Tomomi_Inada_20241212.jpg", "西村智奈美": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Chinami_Nishimura_20230911.jpg/250px-Chinami_Nishimura_20230911.jpg", "逢坂誠二": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Seiji_Osaka_20231101_Manga.jpg/250px-Seiji_Osaka_20231101_Manga.jpg", "野田聖子": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Seiko_Noda_20171209_%28cropped%29.jpg/250px-Seiko_Noda_20171209_%28cropped%29.jpg", "長妻昭": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Akira_Nagatsuma_2024-10-19%282%29_%28cropped%29.jpg/250px-Akira_Nagatsuma_2024-10-19%282%29_%28cropped%29.jpg", "馬淵澄夫": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Mabuchi_Sumio_201909.jpg/250px-Mabuchi_Sumio_201909.jpg", "原口一博": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Kazuhiro_Haraguchi_20250325kaidan01_%28cropped_2%29.jpg/250px-Kazuhiro_Haraguchi_20250325kaidan01_%28cropped_2%29.jpg", "小池晃": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/%E5%B0%8F%E6%B1%A0%E6%99%83_%283x4%29.jpg/250px-%E5%B0%8F%E6%B1%A0%E6%99%83_%283x4%29.jpg", "小池百合子": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Yuriko_Koike_January_2026_%28cropped_1%29.jpg/250px-Yuriko_Koike_January_2026_%28cropped_1%29.jpg", "山添拓": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Taku_Yamazoe_2023-4-8%286%29_%28cropped%29.jpg/250px-Taku_Yamazoe_2023-4-8%286%29_%28cropped%29.jpg", "島田洋一": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Yoichi_Shimada_20230503.jpg/250px-Yoichi_Shimada_20230503.jpg", "櫛渕万里": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Mari_Kushibuchi_2025-07-19%281%29_%28cropped%29.jpg/250px-Mari_Kushibuchi_2025-07-19%281%29_%28cropped%29.jpg", "河村たかし": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Takashi_Kawamura_20241116.jpg/250px-Takashi_Kawamura_20241116.jpg", "浅田均": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Hitoshi_Asada_20251126_Question_Time_1_%28cropped%29.png/250px-Hitoshi_Asada_20251126_Question_Time_1_%28cropped%29.png", "浅野哲": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Satoshi_Asano_2025-2-15%282%29_%28cropped%29.jpg/250px-Satoshi_Asano_2025-2-15%282%29_%28cropped%29.jpg", "石丸伸二": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Shinji_Ishimaru_2024-7-6%282%29_%28cropped%29.jpg/250px-Shinji_Ishimaru_2024-7-6%282%29_%28cropped%29.jpg", "石井啓一": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Keiichi_Ishii_20230315teigen_komei2.jpg/250px-Keiichi_Ishii_20230315teigen_komei2.jpg", "竹谷とし子": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Toshiko_Takeya_20241213.jpg/250px-Toshiko_Takeya_20241213.jpg", "鈴木義弘": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Yoshihiro_Suzuki_2025-05-05_%28cropped%29.jpg/250px-Yoshihiro_Suzuki_2025-05-05_%28cropped%29.jpg", "音喜多駿": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Shun_Otokita_on_October_23%2C_2023.jpg/250px-Shun_Otokita_on_October_23%2C_2023.jpg", "高井崇志": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Takashi_Takai_in_Sankita_Square_20260201_01.png/250px-Takashi_Takai_in_Sankita_Square_20260201_01.png"};
+const avatarHTML=p=>PHOTOS[p.name]?`<img src="${PHOTOS[p.name]}" alt="${p.name}" loading="lazy" onerror="this.remove()">`:p.name[0];
 // weights: exp,pop,pol,med,adj
 const POSTS=[
  ["総理大臣",[.25,.25,.2,.15,.15]],["官房長官",[.2,.1,.15,.2,.35]],
@@ -203,7 +229,7 @@ const POSTS=[
 ];
 const byName=n=>PEOPLE.findIndex(p=>p.name===n);
 let cabinet=["高市早苗","河野太郎","茂木敏充","林芳正","中谷元","岩屋毅","加藤勝信","菅義偉","小泉進次郎","小池百合子"].map(byName);
-let editing=-1,lastRank="";
+let editing=-1,lastRank="",submitted=false;
 const $=id=>document.getElementById(id);
 const fit=(person,postIdx)=>{const w=POSTS[postIdx][1];
   return Math.round(person.exp*w[0]+person.pop*w[1]+person.pol*w[2]+person.med*w[3]+person.adj*w[4]);};
@@ -224,11 +250,12 @@ document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{
 });
 
 function render(animate){
+  if(submitted){submitted=false;updateSubmitUI();}
   $("grid").innerHTML=POSTS.map(([post],i)=>{
     const p=PEOPLE[cabinet[i]],f=fit(p,i);
     return `<button class="seat ${i===0?"pm":""}" data-seat="${i}">
       <span class="post"><span>${i===0?"👑 ":""}${post}</span><span>交代 ›</span></span>
-      <span class="who"><span class="avatar" style="background:${PARTY_COLOR[p.party]}">${p.name[0]}</span>
+      <span class="who"><span class="avatar" style="background:${PARTY_COLOR[p.party]}">${avatarHTML(p)}</span>
       <span><span class="name">${p.name}</span><br><span class="badge" style="background:${PARTY_COLOR[p.party]}">${p.party}</span></span>
       <span class="fit"><b>${f}</b><span>適性</span></span></span>
       <span class="mini"><div style="width:${f}%"></div></span></button>`;
@@ -259,7 +286,7 @@ function evaluate(animate){
   const approval=Math.max(8,Math.min(78,Math.round(score*.82+avg("pop")*.18-18)));
 
   $("rank").textContent=rank;
-  if(animate||rank!==lastRank){$("rank").classList.remove("pop");void $("rank").offsetWidth;$("rank").classList.add("pop");
+  if(submitted&&(animate||rank!==lastRank)){$("rank").classList.remove("pop");void $("rank").offsetWidth;$("rank").classList.add("pop");
     if(rank==="S"||rank==="A")confetti();}
   lastRank=rank;
   $("score").textContent=score+"点";
@@ -331,7 +358,7 @@ function renderPeople(){
   $("people").innerHTML=list.map(({p,idx,f})=>{
     const used=cabinet.includes(idx)&&cabinet[editing]!==idx;
     return `<button class="person ${used?"used":""}" data-person="${idx}" ${used?"disabled":""}>
-      <span class="avatar" style="background:${PARTY_COLOR[p.party]}">${p.name[0]}</span>
+      <span class="avatar" style="background:${PARTY_COLOR[p.party]}">${avatarHTML(p)}</span>
       <span><span class="pname">${p.name}</span> <span class="badge" style="background:${PARTY_COLOR[p.party]}">${p.party}</span>
       <div class="pmeta">経験${p.exp} 人気${p.pop} 政策${p.pol} 発信${p.med} 調整${p.adj}${used?"・他ポストで起用中":""}</div></span>
       <span class="pfit"><b>${f}</b><span>適性</span></span></button>`;
@@ -380,7 +407,16 @@ $("saveImg").onclick=()=>{
   a.download="naikaku-maker.png";a.href=c.toDataURL("image/png");a.click();
 };
 
+function updateSubmitUI(){
+  document.querySelectorAll(".resultBlock").forEach(el=>el.classList.toggle("hidden",!submitted));
+  $("submitBox").classList.toggle("hidden",submitted);
+}
+$("submitBtn").onclick=()=>{
+  submitted=true;updateSubmitUI();evaluate(true);
+  document.querySelector(".dash").scrollIntoView({behavior:"smooth",block:"start"});
+};
 render(false);
+updateSubmitUI();
 </script>
 </body>
 </html>
